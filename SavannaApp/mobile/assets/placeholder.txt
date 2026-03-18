@@ -1,0 +1,9 @@
+Add the following image assets for the Expo app:
+- icon.png (1024x1024) - App icon
+- splash.png (1284x2778) - Splash screen
+- adaptive-icon.png (1024x1024) - Android adaptive icon
+- favicon.png (48x48) - Web favicon
+
+You can generate these with any design tool or use Expo's default by running:
+npx create-expo-app@latest temp --template blank
+Then copy the assets from temp/assets to this folder.

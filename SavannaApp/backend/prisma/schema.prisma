@@ -1,0 +1,157 @@
+// East Africa Tourism Discovery App - Prisma Schema
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  tourist
+  business
+  admin
+}
+
+enum ListingCategory {
+  accommodation
+  restaurants
+  transport
+  tour_packages
+  entertainment
+}
+
+enum Country {
+  tanzania
+  kenya
+  uganda
+  rwanda
+  burundi
+}
+
+enum PostVisibility {
+  public
+  followers
+  private
+}
+
+model User {
+  id                String   @id @default(uuid())
+  email             String   @unique
+  passwordHash      String   @map("password_hash")
+  name              String
+  avatarUrl         String?  @map("avatar_url")
+  bio               String?
+  role              UserRole @default(tourist)
+  country           Country?
+  profilePublic     Boolean  @default(true) @map("profile_public")
+  verifiedInfluencer Boolean @default(false) @map("verified_influencer")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  businesses   Business[]
+  reviews      Review[]
+  posts        Post[]
+  savedPlaces  SavedPlace[]
+}
+
+model Business {
+  id          String          @id @default(uuid())
+  ownerId     String          @map("owner_id")
+  owner       User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name        String
+  category    ListingCategory
+  description String?
+  country     Country
+  region      String?
+  city        String?
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
+
+  listings    Listing[]
+}
+
+model Listing {
+  id             String          @id @default(uuid())
+  businessId     String          @map("business_id")
+  business       Business        @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  title          String
+  description    String
+  category       ListingCategory
+  images         String[]
+  priceMin       Decimal?        @map("price_min") @db.Decimal(12, 2)
+  priceMax       Decimal?        @map("price_max") @db.Decimal(12, 2)
+  priceDisplay   String?         @map("price_display")
+  latitude       Decimal?        @db.Decimal(10, 8)
+  longitude      Decimal?        @db.Decimal(11, 8)
+  address        String?
+  amenities      String[]
+  contactPhone   String?         @map("contact_phone")
+  contactWhatsApp String?        @map("contact_whatsapp")
+  contactEmail   String?         @map("contact_email")
+  rating         Decimal         @default(0) @db.Decimal(3, 2)
+  reviewCount    Int             @default(0) @map("review_count")
+  featured       Boolean         @default(false)
+  promoted       Boolean         @default(false)
+  country        Country
+  region         String?
+  city           String?
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+
+  reviews      Review[]
+  savedPlaces  SavedPlace[]
+  promotions   Promotion[]
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  listingId String   @map("listing_id")
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([listingId, userId])
+}
+
+model Post {
+  id         String         @id @default(uuid())
+  userId     String         @map("user_id")
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content    String
+  images     String[]
+  location   String?
+  country    Country?
+  tags       String[]
+  visibleTo  PostVisibility @default(public) @map("visible_to")
+  createdAt  DateTime       @default(now()) @map("created_at")
+  updatedAt  DateTime       @updatedAt @map("updated_at")
+}
+
+model SavedPlace {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listingId String   @map("listing_id")
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([userId, listingId])
+}
+
+model Promotion {
+  id        String    @id @default(uuid())
+  listingId String?   @map("listing_id")
+  listing   Listing?  @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  imageUrl  String    @map("image_url")
+  title     String
+  linkUrl   String?   @map("link_url")
+  active    Boolean   @default(true)
+  startDate DateTime  @map("start_date")
+  endDate   DateTime  @map("end_date")
+  createdAt DateTime  @default(now()) @map("created_at")
+}

@@ -1,0 +1,19 @@
+{
+  "name": "savanna-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "East Africa Tourism Discovery Platform",
+  "workspaces": [
+    "mobile",
+    "backend",
+    "shared"
+  ],
+  "scripts": {
+    "dev:backend": "npm run dev -w backend",
+    "dev:mobile": "npm run start -w mobile",
+    "install:all": "npm install"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
